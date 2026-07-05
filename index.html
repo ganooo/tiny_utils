@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="canvas:aspect-ratio" content="16:9">
+<title>PyKit — Python 代码速查站</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" id="hljs-light">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" id="hljs-dark" disabled>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+<style>
+  /* ========== Apple Design Tokens ========== */
+  :root {
+    --bg-primary: #f5f5f7;
+    --bg-card: #ffffff;
+    --bg-code: #fafafa;
+    --bg-sidebar: #ffffff;
+    --bg-nav: rgba(255, 255, 255, 0.72);
+    --bg-input: #e8e8ed;
+    --bg-tag: #f0f0f3;
+    --bg-hover: #f0f0f3;
+    --text-primary: #1d1d1f;
+    --text-secondary: #6e6e73;
+    --text-tertiary: #86868b;
+    --text-code: #1d1d1f;
+    --accent: #0071e3;
+    --accent-hover: #0077ed;
+    --accent-light: rgba(0, 113, 227, 0.08);
+    --border-soft: #d2d2d7;
+    --border-mid: #86868b;
+    --border-light: rgba(0, 0, 0, 0.04);
+    --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+    --shadow-card-hover: 0 4px 16px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04);
+    --shadow-nav: 0 1px 0 rgba(0, 0, 0, 0.06);
+    --shadow-modal: 0 24px 80px rgba(0,0,0,0.12), 0 8px 24px rgba(0,0,0,0.08);
+    --success: #34c759;
+    --text-on-accent: #ffffff;
+    --radius-sm: 6px;
+    --radius-md: 12px;
+    --radius-lg: 18px;
+    --radius-pill: 980px;
+    --font-display: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', sans-serif;
+    --font-text: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+    --font-mono: 'SF Mono', 'Fira Code', 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+    --sidebar-width: 220px;
+    --nav-height: 56px;
+    --transition: 0.2s cubic-bezier(0.25, 0.1, 0.25, 1);
+  }
+
+  /* ========== Dark Mode ========== */
+  [data-theme="dark"] {
+    --bg-primary: #000000;
+    --bg-card: #1c1c1e;
+    --bg-code: #161618;
+    --bg-sidebar: #141414;
+    --bg-nav: rgba(20, 20, 20, 0.82);
+    --bg-input: #2c2c2e;
+    --bg-tag: #2c2c2e;
+    --bg-hover: #2a2a2c;
+    --text-primary: #f5f5f7;
+    --text-secondary: #a1a1a6;
+    --text-tertiary: #6e6e73;
+    --text-code: #f5f5f7;
+    --accent: #2997ff;
+    --accent-hover: #40a0ff;
+    --accent-light: rgba(41, 151, 255, 0.12);
+    --border-soft: #38383a;
+    --border-mid: #48484a;
+    --border-light: rgba(255, 255, 255, 0.06);
+    --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.2);
+    --shadow-card-hover: 0 4px 16px rgba(0, 0, 0, 0.4), 0 2px 6px rgba(0, 0, 0, 0.3);
+    --shadow-nav: 0 1px 0 rgba(255, 255, 255, 0.06);
+    --shadow-modal: 0 24px 80px rgba(0,0,0,0.5), 0 8px 24px rgba(0,0,0,0.3);
+    --success: #30d158;
+  }
+
+  /* ========== Reset & Base ========== */
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--font-text);
+    background: var(--bg-primary); color: var(--text-primary);
+    line-height: 1.47;
+    -webkit-font-smoothing: antialiased;
+    transition: background var(--transition), color var(--transition);
+  }
+
+  /* ========== Top Navigation — 3-section centered search ========== */
+  .nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    height: var(--nav-height);
+    background: var(--bg-nav);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 0.5px solid var(--border-soft);
+    box-shadow: var(--shadow-nav);
+    display: flex; align-items: center; padding: 0 24px;
+    transition: background var(--transition), border-color var(--transition);
+  }
+  .nav-left {
+    display: flex; align-items: center; gap: 10px;
+    flex: 0 0 calc(var(--sidebar-width) - 24px);
+    min-width: 0;
+  }
+  .nav-center {
+    flex: 1; display: flex; justify-content: center;
+    max-width: 520px; margin: 0 auto;
+  }
+  .nav-right {
+    flex: 0 0 auto;
+    display: flex; align-items: center; gap: 8px;
+    margin-left: auto;
+  }
+  .nav-brand {
+    display: flex; align-items: center; gap: 10px;
+    font-family: var(--font-display);
+    font-size: 17px; font-weight: 600;
+    color: var(--text-primary); letter-spacing: -0.2px;
+    white-space: nowrap;
+  }
+  .nav-brand svg { width: 24px; height: 24px; flex-shrink: 0; }
+  .nav-search { width: 100%; max-width: 480px; position: relative; }
+  .nav-search input {
+    width: 100%; height: 36px; padding: 0 14px 0 36px;
+    border: none; border-radius: var(--radius-sm);
+    background: var(--bg-input); color: var(--text-primary);
+    font-family: var(--font-text); font-size: 14px;
+    outline: none; transition: all var(--transition);
+  }
+  .nav-search input::placeholder { color: var(--text-tertiary); }
+  .nav-search input:focus {
+    background: var(--bg-card);
+    box-shadow: 0 0 0 3px var(--accent-light);
+  }
+  .nav-search svg {
+    position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+    width: 16px; height: 16px; color: var(--text-tertiary);
+  }
+  .nav-btn {
+    width: 36px; height: 36px; border: none; border-radius: var(--radius-sm);
+    background: transparent; color: var(--text-secondary);
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: all var(--transition);
+  }
+  .nav-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+  .nav-btn svg { width: 18px; height: 18px; }
+  .nav-btn.primary-btn {
+    background: var(--accent); color: var(--text-on-accent); border-radius: var(--radius-sm);
+  }
+  .nav-btn.primary-btn:hover { background: var(--accent-hover); }
+  .snippet-count {
+    font-size: 12px; color: var(--text-tertiary);
+    font-weight: 500; letter-spacing: 0.02em;
+    padding: 4px 10px; border-radius: var(--radius-pill);
+    background: var(--bg-tag); white-space: nowrap;
+  }
+
+  /* ========== Layout ========== */
+  .layout { display: flex; padding-top: var(--nav-height); min-height: 100vh; }
+
+  /* ========== Sidebar ========== */
+  .sidebar {
+    position: fixed; top: var(--nav-height); left: 0; bottom: 0;
+    width: var(--sidebar-width);
+    background: var(--bg-sidebar);
+    border-right: 0.5px solid var(--border-soft);
+    overflow-y: auto; overflow-x: hidden;
+    padding: 0 0 12px;
+    transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+                background var(--transition), border-color var(--transition),
+                transform 0.3s ease;
+    z-index: 50;
+  }
+  .sidebar::-webkit-scrollbar { width: 0; }
+
+  /* Sidebar toggle button */
+  .sidebar-toggle {
+    display: flex; align-items: center; justify-content: center;
+    width: 28px; height: 28px; margin: 10px 10px 6px auto;
+    border: none; border-radius: var(--radius-sm);
+    background: transparent; color: var(--text-tertiary);
+    cursor: pointer; transition: all var(--transition);
+  }
+  .sidebar-toggle:hover { background: var(--bg-hover); color: var(--text-primary); }
+  .sidebar-toggle svg {
+    width: 15px; height: 15px;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  html.sidebar-collapsed .sidebar-toggle svg { transform: rotate(180deg); }
+
+  /* Group */
+  .sidebar-group { margin-bottom: 2px; }
+  .sidebar-group-header {
+    display: flex; align-items: center; gap: 6px;
+    padding: 6px 12px; cursor: pointer; user-select: none;
+  }
+  .sidebar-group-chevron {
+    width: 14px; height: 14px; color: var(--text-tertiary); flex-shrink: 0;
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .sidebar-group.collapsed .sidebar-group-chevron { transform: rotate(-90deg); }
+  .sidebar-group-label {
+    font-size: 11px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.06em; color: var(--text-tertiary); flex: 1;
+  }
+  .sidebar-group-add {
+    width: 18px; height: 18px; border: none; border-radius: 3px;
+    background: transparent; color: var(--text-tertiary);
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    opacity: 0; transition: opacity var(--transition);
+  }
+  .sidebar-group-header:hover .sidebar-group-add { opacity: 1; }
+  .sidebar-group-add:hover { background: var(--bg-hover); color: var(--accent); }
+  .sidebar-group-add svg { width: 12px; height: 12px; }
+
+  /* Collapsible group items (grid-based height animation) */
+  .sidebar-group-items {
+    display: grid; grid-template-rows: 1fr;
+    transition: grid-template-rows 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .sidebar-group.collapsed .sidebar-group-items { grid-template-rows: 0fr; }
+  .sidebar-group-items > div { overflow: hidden; }
+
+  .sidebar-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 7px 12px 7px 20px; border-radius: var(--radius-sm);
+    font-size: 14px; color: var(--text-secondary);
+    cursor: pointer; transition: all var(--transition);
+    user-select: none; margin: 0 8px;
+  }
+  .sidebar-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+  .sidebar-item.active { background: var(--accent-light); color: var(--accent); font-weight: 500; }
+  .sidebar-item svg { width: 15px; height: 15px; flex-shrink: 0; opacity: 0.7; }
+  .sidebar-item.active svg { opacity: 1; }
+  .sidebar-item .count {
+    margin-left: auto; font-size: 11px; font-weight: 500;
+    color: var(--text-tertiary); min-width: 18px; text-align: right;
+    transition: opacity 0.2s ease, width 0.2s ease;
+  }
+  .sidebar-item.active .count { color: var(--accent); opacity: 0.7; }
+
+  /* "All" item */
+  .sidebar-all {
+    display: flex; align-items: center; gap: 10px;
+    padding: 7px 12px; border-radius: var(--radius-sm);
+    font-size: 14px; color: var(--text-secondary);
+    cursor: pointer; transition: all var(--transition);
+    user-select: none; margin: 0 8px 8px; font-weight: 500;
+  }
+  .sidebar-all:hover { background: var(--bg-hover); color: var(--text-primary); }
+  .sidebar-all.active { background: var(--accent-light); color: var(--accent); }
+  .sidebar-all svg { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.7; }
+  .sidebar-all.active svg { opacity: 1; }
+  .sidebar-all .count {
+    margin-left: auto; font-size: 11px; font-weight: 500;
+    color: var(--text-tertiary); min-width: 18px; text-align: right;
+  }
+
+  /* Add group button */
+  .sidebar-add-group-btn {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 12px; margin: 8px 8px 0;
+    border-radius: var(--radius-sm); border: 1px dashed var(--border-soft);
+    background: transparent; color: var(--text-tertiary);
+    font-size: 12px; cursor: pointer; width: calc(100% - 16px);
+    transition: all var(--transition);
+  }
+  .sidebar-add-group-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+  .sidebar-add-group-btn svg { width: 14px; height: 14px; }
+
+  /* Category icon dots (visible when sidebar is collapsed) */
+  .sidebar-cat-icon {
+    display: none; align-items: center; justify-content: center;
+    width: 32px; height: 32px; border-radius: var(--radius-sm);
+    color: var(--text-secondary); cursor: pointer; margin: 2px auto;
+    transition: all var(--transition); position: relative;
+  }
+  .sidebar-cat-icon:hover { background: var(--bg-hover); color: var(--accent); }
+  .sidebar-cat-icon.active { color: var(--accent); background: var(--accent-light); }
+  .sidebar-cat-icon svg { width: 16px; height: 16px; }
+  .sidebar-cat-icon::after {
+    content: attr(data-label);
+    position: absolute; left: calc(100% + 8px); top: 50%; transform: translateY(-50%);
+    background: var(--bg-card); color: var(--text-primary);
+    padding: 4px 10px; border-radius: var(--radius-sm);
+    font-size: 12px; font-weight: 500; white-space: nowrap;
+    box-shadow: var(--shadow-card-hover); border: 0.5px solid var(--border-soft);
+    opacity: 0; pointer-events: none; transition: opacity 0.15s ease; z-index: 100;
+  }
+  .sidebar-cat-icon:hover::after { opacity: 1; }
+
+  /* Collapsed icons container — hidden when sidebar is expanded */
+  .sidebar-collapsed-icons { display: none; margin-top: 4px; padding: 0 6px; }
+
+  /* ========== Sidebar Collapsed State ========== */
+  html.sidebar-collapsed .sidebar { width: 48px; padding: 0; }
+  html.sidebar-collapsed .sidebar-toggle { margin: 10px auto 6px; }
+  /* Hide all group structure — only show toggle + "all" + collapsed icons */
+  html.sidebar-collapsed .sidebar-group { display: none; }
+  /* Clean up "all" entry for compact rail */
+  html.sidebar-collapsed .sidebar-all {
+    justify-content: center; padding: 8px 0; margin: 0 6px 8px;
+    gap: 0;
+  }
+  html.sidebar-collapsed .sidebar-all .count,
+  html.sidebar-collapsed .sidebar-all span { display: none; }
+  html.sidebar-collapsed .sidebar-all svg { width: 18px; height: 18px; opacity: 0.8; }
+  html.sidebar-collapsed .sidebar-add-group-btn { display: none; }
+  html.sidebar-collapsed .sidebar-cat-icon { display: flex; }
+  html.sidebar-collapsed .sidebar-collapsed-icons { display: block; margin-top: 4px; padding: 0 6px; }
+  html.sidebar-collapsed .main { margin-left: 48px; }
+
+  /* ========== Main Content ========== */
+  .main {
+    flex: 1; margin-left: var(--sidebar-width);
+    padding: 24px 28px 48px;
+    transition: margin-left 0.3s ease;
+  }
+
+  /* ========== Card Grid ========== */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 16px;
+  }
+
+  /* ========== Code Card ========== */
+  .card {
+    background: var(--bg-card); border-radius: var(--radius-md);
+    border: 0.5px solid var(--border-soft);
+    box-shadow: var(--shadow-card);
+    overflow: hidden; transition: all var(--transition);
+    display: flex; flex-direction: column;
+  }
+  .card:hover { box-shadow: var(--shadow-card-hover); transform: translateY(-1px); }
+  .card-header {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    padding: 16px 16px 0; gap: 12px;
+  }
+  .card-title {
+    font-family: var(--font-display);
+    font-size: 15px; font-weight: 600;
+    color: var(--text-primary); letter-spacing: -0.15px; line-height: 1.3;
+  }
+  .card-copy {
+    flex-shrink: 0; width: 32px; height: 32px;
+    border: none; border-radius: var(--radius-sm);
+    background: transparent; color: var(--text-tertiary);
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: all var(--transition);
+  }
+  .card-copy:hover { background: var(--bg-hover); color: var(--accent); }
+  .card-copy.copied { color: var(--success); }
+  .card-copy svg { width: 16px; height: 16px; }
+
+  /* Card action buttons row */
+  .card-actions {
+    display: flex; align-items: center; gap: 2px; flex-shrink: 0;
+  }
+  .card-action {
+    width: 30px; height: 30px; border: none; border-radius: var(--radius-sm);
+    background: transparent; color: var(--text-tertiary);
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: all var(--transition); opacity: 0;
+  }
+  .card:hover .card-action { opacity: 1; }
+  .card-action:hover { background: var(--bg-hover); color: var(--text-primary); }
+  .card-action.delete:hover { background: rgba(255,59,48,0.1); color: #ff3b30; }
+  .card-action svg { width: 14px; height: 14px; }
+
+  .btn-danger { background: #ff3b30; color: var(--text-on-accent); }
+  .btn-danger:hover { background: #ff453a; }
+  .card-desc { padding: 6px 16px 0; font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
+  .card-code { margin: 12px 12px 0; position: relative; border-radius: var(--radius-sm); overflow: hidden; }
+  .card-code pre {
+    margin: 0; padding: 14px 16px; background: var(--bg-code);
+    border-radius: var(--radius-sm); overflow-x: auto;
+    font-family: var(--font-mono); font-size: 12.5px; line-height: 1.55;
+    color: var(--text-code); transition: background var(--transition);
+  }
+  .card-code pre::-webkit-scrollbar { height: 4px; }
+  .card-code pre::-webkit-scrollbar-thumb { background: var(--border-soft); border-radius: 2px; }
+  .card-code.collapsed pre { max-height: 120px; overflow: hidden; }
+  .card-code.collapsed::after {
+    content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 48px;
+    background: linear-gradient(transparent, var(--bg-code));
+    border-radius: 0 0 var(--radius-sm) var(--radius-sm); pointer-events: none;
+  }
+  .card-expand {
+    display: block; width: 100%; border: none; background: transparent;
+    padding: 6px 0; margin-top: 2px;
+    font-size: 12px; font-weight: 500; color: var(--accent);
+    cursor: pointer; text-align: center; transition: opacity var(--transition);
+  }
+  .card-expand:hover { opacity: 0.7; }
+  .card-tags { display: flex; gap: 6px; flex-wrap: wrap; padding: 12px 16px 14px; }
+  .card-tag {
+    font-size: 11px; font-weight: 500; padding: 3px 8px;
+    border-radius: var(--radius-pill); background: var(--bg-tag);
+    color: var(--text-secondary); letter-spacing: 0.01em;
+  }
+
+  /* ========== Empty State ========== */
+  .empty {
+    display: none; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 80px 24px; text-align: center;
+  }
+  .empty.show { display: flex; }
+  .empty svg { width: 56px; height: 56px; color: var(--text-tertiary); margin-bottom: 16px; opacity: 0.5; }
+  .empty-title { font-size: 17px; font-weight: 600; color: var(--text-primary); margin-bottom: 6px; }
+  .empty-desc { font-size: 14px; color: var(--text-secondary); }
+
+  /* ========== Modal ========== */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; z-index: 300;
+    background: rgba(0,0,0,0.35);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-modal);
+    width: 90%; max-width: 520px;
+    max-height: 85vh; overflow-y: auto;
+    animation: modalIn 0.25s cubic-bezier(0.25, 0.1, 0.25, 1);
+  }
+  @keyframes modalIn {
+    from { opacity: 0; transform: scale(0.95) translateY(8px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .modal-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 24px 0;
+  }
+  .modal-title {
+    font-family: var(--font-display);
+    font-size: 17px; font-weight: 600; color: var(--text-primary);
+  }
+  .modal-close {
+    width: 28px; height: 28px; border: none; border-radius: 50%;
+    background: var(--bg-hover); color: var(--text-secondary);
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: all var(--transition);
+  }
+  .modal-close:hover { background: var(--bg-tag); color: var(--text-primary); }
+  .modal-close svg { width: 14px; height: 14px; }
+  .modal-body { padding: 16px 24px; }
+  .modal-footer {
+    display: flex; justify-content: flex-end; gap: 8px;
+    padding: 0 24px 20px;
+  }
+  .form-group { margin-bottom: 14px; }
+  .form-label {
+    display: block; font-size: 12px; font-weight: 600;
+    color: var(--text-secondary); margin-bottom: 5px;
+  }
+  .form-input, .form-select, .form-textarea {
+    width: 100%; padding: 8px 12px;
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-sm);
+    background: var(--bg-input); color: var(--text-primary);
+    font-family: var(--font-text); font-size: 14px;
+    outline: none; transition: all var(--transition);
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-light);
+    background: var(--bg-card);
+  }
+  .form-textarea {
+    font-family: var(--font-mono); font-size: 13px;
+    min-height: 160px; resize: vertical; line-height: 1.5;
+  }
+  .form-select { cursor: pointer; }
+  .btn {
+    padding: 8px 18px; border: none; border-radius: var(--radius-sm);
+    font-family: var(--font-text); font-size: 14px; font-weight: 500;
+    cursor: pointer; transition: all var(--transition);
+  }
+  .btn-primary { background: var(--accent); color: var(--text-on-accent); }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-secondary { background: var(--bg-hover); color: var(--text-primary); }
+  .btn-secondary:hover { background: var(--bg-tag); }
+
+  /* ========== Mobile Menu Toggle ========== */
+  .menu-toggle {
+    display: none; width: 36px; height: 36px;
+    border: none; border-radius: var(--radius-sm);
+    background: transparent; color: var(--text-secondary);
+    cursor: pointer; align-items: center; justify-content: center;
+  }
+  .menu-toggle svg { width: 20px; height: 20px; }
+  .sidebar-overlay {
+    display: none; position: fixed; inset: 0; z-index: 40;
+    background: rgba(0,0,0,0.3); backdrop-filter: blur(4px);
+  }
+
+  /* ========== Responsive ========== */
+  @media (max-width: 834px) {
+    .menu-toggle { display: flex; }
+    .sidebar-toggle { display: none; }
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .sidebar-overlay.open { display: block; }
+    .main { margin-left: 0; }
+    .nav-left { flex: 0 0 auto; }
+    .nav-center { margin: 0 12px; }
+    .grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+    html.sidebar-collapsed .sidebar { transform: translateX(-100%); }
+    html.sidebar-collapsed .sidebar.open { transform: translateX(0); }
+    html.sidebar-collapsed .main { margin-left: 0; }
+    html.sidebar-collapsed .sidebar-cat-icon { display: none; }
+    html.sidebar-collapsed .sidebar-collapsed-icons { display: none; }
+  }
+  @media (max-width: 480px) {
+    .nav { padding: 0 12px; }
+    .main { padding: 16px 16px 40px; }
+    .grid { grid-template-columns: 1fr; gap: 12px; }
+    .snippet-count { display: none; }
+    .nav-brand span { display: none; }
+  }
+
+  /* ========== Toast ========== */
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: var(--text-primary); color: var(--bg-primary);
+    padding: 10px 20px; border-radius: var(--radius-pill);
+    font-size: 13px; font-weight: 500;
+    opacity: 0; pointer-events: none;
+    transition: all 0.35s cubic-bezier(0.25, 0.1, 0.25, 1);
+    z-index: 400;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ========== Scrollbar ========== */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border-soft); border-radius: 3px; }
+
+  /* ========== Focus Visible ========== */
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+</head>
+<body>
+
+<!-- ===== Top Navigation ===== -->
+<nav class="nav" data-component="navigation">
+  <div class="nav-left">
+    <button class="menu-toggle" onclick="toggleSidebar()" aria-label="菜单">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <div class="nav-brand">
+      <svg viewBox="0 0 24 24" fill="none"><rect x="2" y="3" width="20" height="18" rx="4" fill="var(--accent)" opacity="0.12"/><path d="M9 8.5L7 12l2 3.5" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 8.5L17 12l-2 3.5" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><line x1="13" y1="7.5" x2="11" y2="16.5" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <span>PyKit</span>
+    </div>
+  </div>
+  <div class="nav-center">
+    <div class="nav-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="searchInput" placeholder="搜索代码片段..." oninput="handleSearch(this.value)">
+    </div>
+  </div>
+  <div class="nav-right">
+    <span class="snippet-count" id="countBadge">18 片段</span>
+    <button class="nav-btn primary-btn" onclick="openSnippetModal()" aria-label="添加片段" title="添加代码片段">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </button>
+    <button class="nav-btn" onclick="toggleTheme()" aria-label="切换主题" id="themeBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+  </div>
+</nav>
+
+<!-- ===== Sidebar Overlay (mobile) ===== -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<!-- ===== Layout ===== -->
+<div class="layout">
+  <aside class="sidebar" id="sidebar" data-component="sidebar">
+    <button class="sidebar-toggle" onclick="toggleSidebarCollapse()" aria-label="收起侧边栏" title="收起侧边栏">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <div id="categoryList"></div>
+  </aside>
+  <main class="main" data-component="content">
+    <div class="grid" id="cardGrid"></div>
+    <div class="empty" id="emptyState">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+      <div class="empty-title">没有找到匹配的片段</div>
+      <div class="empty-desc">试试其他关键词或切换分类</div>
+    </div>
+  </main>
+</div>
+
+<!-- ===== Toast ===== -->
+<div class="toast" id="toast">已复制到剪贴板</div>
+
+<!-- ===== Add Group Modal ===== -->
+<div class="modal-overlay" id="groupModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">新建分组</div>
+      <button class="modal-close" onclick="closeModal('groupModal')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">分组名称</label>
+        <input class="form-input" id="groupNameInput" placeholder="例如：高级工具" maxlength="20">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('groupModal')">取消</button>
+      <button class="btn btn-primary" onclick="addGroup()">创建</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Add Category Modal ===== -->
+<div class="modal-overlay" id="categoryModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">新建分类</div>
+      <button class="modal-close" onclick="closeModal('categoryModal')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">所属分类组</label>
+        <select class="form-select" id="catGroupSelect"></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">分类名称</label>
+        <input class="form-input" id="catNameInput" placeholder="例如：并发编程" maxlength="20">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('categoryModal')">取消</button>
+      <button class="btn btn-primary" onclick="addCategory()">创建</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Add/Edit Snippet Modal ===== -->
+<div class="modal-overlay" id="snippetModal">
+  <div class="modal" style="max-width: 600px;">
+    <div class="modal-header">
+      <div class="modal-title" id="snippetModalTitle">添加代码片段</div>
+      <button class="modal-close" onclick="closeModal('snippetModal')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">标题</label>
+        <input class="form-input" id="snipTitleInput" placeholder="例如：异步 HTTP 请求">
+      </div>
+      <div class="form-group">
+        <label class="form-label">描述</label>
+        <input class="form-input" id="snipDescInput" placeholder="简短描述这个代码片段的用途">
+      </div>
+      <div class="form-group">
+        <label class="form-label">分类</label>
+        <select class="form-select" id="snipCatSelect"></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">标签（逗号分隔）</label>
+        <input class="form-input" id="snipTagsInput" placeholder="例如：async, aiohttp, 并发">
+      </div>
+      <div class="form-group">
+        <label class="form-label">代码</label>
+        <textarea class="form-textarea" id="snipCodeInput" placeholder="粘贴你的 Python 代码..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('snippetModal')">取消</button>
+      <button class="btn btn-primary" id="snippetModalSubmit" onclick="saveSnippet()">添加</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Delete Confirmation Modal ===== -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="modal" style="max-width: 380px;">
+    <div class="modal-header">
+      <div class="modal-title">确认删除</div>
+      <button class="modal-close" onclick="closeModal('deleteModal')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size: 14px; color: var(--text-secondary); line-height: 1.5;">确定要删除「<strong id="deleteSnippetName"></strong>」吗？此操作无法撤销。</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('deleteModal')">取消</button>
+      <button class="btn btn-danger" onclick="deleteSnippet()">删除</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==================== SVG ICONS ====================
+const ICONS = {
+  all: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+  string: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>',
+  file: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',
+  network: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
+  data: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>',
+  time: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+  regex: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>',
+  algo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>',
+  default: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>'
+};
+
+const ICON_KEYS = ['string','file','network','data','time','regex','algo','default'];
+function getCatIcon(id) {
+  if (ICONS[id]) return ICONS[id];
+  const map = {'字符串处理':'string','文件操作':'file','网络请求':'network','数据处理':'data','日期时间':'time','正则表达式':'regex','算法工具':'algo'};
+  return ICONS[map[id] || 'default'];
+}
+
+// ==================== DEFAULT DATA ====================
+const DEFAULT_SNIPPETS = [
+  { id:1, title:"安全读取 JSON 文件", desc:"读取 JSON 文件并处理可能的文件不存在或格式错误异常。", category:"文件操作", tags:["json","文件IO","异常处理"], code:`import json\nfrom pathlib import Path\n\ndef read_json(filepath: str) -> dict:\n    """安全读取 JSON 文件，失败时返回空字典。"""\n    path = Path(filepath)\n    if not path.exists():\n        return {}\n    try:\n        with path.open("r", encoding="utf-8") as f:\n            return json.load(f)\n    except (json.JSONDecodeError, OSError) as e:\n        print(f"读取失败: {e}")\n        return {}` },
+  { id:2, title:"写入 JSON 文件", desc:"将字典数据序列化为格式化的 JSON 并写入文件。", category:"文件操作", tags:["json","序列化","写入"], code:`import json\nfrom pathlib import Path\n\ndef write_json(filepath: str, data: dict, indent: int = 2):\n    """将字典写入 JSON 文件，自动创建父目录。"""\n    path = Path(filepath)\n    path.parent.mkdir(parents=True, exist_ok=True)\n    with path.open("w", encoding="utf-8") as f:\n        json.dump(data, f, ensure_ascii=False, indent=indent)\n    print(f"已写入: {path}")` },
+  { id:3, title:"字符串截断与省略", desc:"将字符串截断到指定长度，超出部分用省略号替代。", category:"字符串处理", tags:["字符串","截断","格式化"], code:`def truncate(text: str, max_len: int = 80, suffix: str = "...") -> str:\n    """截断字符串，超出部分用省略号替代。\n    \n    >>> truncate("Hello, World!", 10)\n    'Hello, ...'\n    """\n    if len(text) <= max_len:\n        return text\n    return text[:max_len - len(suffix)].rstrip() + suffix` },
+  { id:4, title:"驼峰 / 蛇形命名转换", desc:"在 camelCase 和 snake_case 之间互转字符串命名风格。", category:"字符串处理", tags:["命名转换","正则","工具"], code:`import re\n\ndef camel_to_snake(name: str) -> str:\n    """camelCase -> snake_case"""\n    s1 = re.sub(r'([A-Z]+)([A-Z][a-z])', r'\\1_\\2', name)\n    return re.sub(r'([a-z\\d])([A-Z])', r'\\1_\\2', s1).lower()\n\ndef snake_to_camel(name: str) -> str:\n    """snake_case -> camelCase"""\n    parts = name.split('_')\n    return parts[0] + ''.join(w.capitalize() for w in parts[1:])` },
+  { id:5, title:"HTTP GET 请求", desc:"使用 requests 库发送 GET 请求，包含超时、错误处理和 JSON 解析。", category:"网络请求", tags:["requests","HTTP","API"], code:`import requests\n\ndef fetch_json(url: str, params: dict = None, timeout: int = 10) -> dict:\n    """发送 GET 请求并返回 JSON，失败返回 None。"""\n    try:\n        resp = requests.get(url, params=params, timeout=timeout)\n        resp.raise_for_status()\n        return resp.json()\n    except requests.RequestException as e:\n        print(f"请求失败: {e}")\n        return None\n\n# 使用示例\ndata = fetch_json("https://api.example.com/users", {"page": 1})` },
+  { id:6, title:"HTTP POST 请求", desc:"发送带 JSON body 的 POST 请求，支持自定义 headers 和超时。", category:"网络请求", tags:["requests","POST","API"], code:`import requests\n\ndef post_json(url: str, payload: dict, headers: dict = None,\n              timeout: int = 15) -> dict:\n    """发送 POST 请求并返回响应 JSON。"""\n    try:\n        resp = requests.post(\n            url, json=payload, headers=headers, timeout=timeout\n        )\n        resp.raise_for_status()\n        return resp.json()\n    except requests.RequestException as e:\n        print(f"POST 失败: {e}")\n        return None\n\n# 使用示例\nresult = post_json(\n    "https://api.example.com/users",\n    {"name": "张三", "email": "zhang@example.com"}\n)` },
+  { id:7, title:"日期差计算", desc:"计算两个日期之间的天数差，支持字符串和 datetime 对象输入。", category:"日期时间", tags:["datetime","日期计算"], code:`from datetime import datetime, date\n\ndef days_between(d1, d2) -> int:\n    """计算两个日期之间的天数差。\n    \n    支持 date、datetime 和 'YYYY-MM-DD' 字符串输入。\n    """\n    def parse(d):\n        if isinstance(d, str):\n            return datetime.strptime(d, "%Y-%m-%d").date()\n        if isinstance(d, datetime):\n            return d.date()\n        return d\n    \n    return abs((parse(d2) - parse(d1)).days)\n\n# 使用示例\nprint(days_between("2024-01-01", "2024-12-31"))  # 365\nprint(days_between(date.today(), "2025-01-01"))` },
+  { id:8, title:"时间戳格式化", desc:"将 Unix 时间戳转换为可读的日期时间字符串。", category:"日期时间", tags:["datetime","时间戳","格式化"], code:`from datetime import datetime\n\ndef format_timestamp(ts: float, fmt: str = "%Y-%m-%d %H:%M:%S") -> str:\n    """将 Unix 时间戳转为格式化字符串。"""\n    return datetime.fromtimestamp(ts).strftime(fmt)\n\ndef now_str(fmt: str = "%Y-%m-%d %H:%M:%S") -> str:\n    """获取当前时间的格式化字符串。"""\n    return datetime.now().strftime(fmt)\n\n# 使用示例\nprint(format_timestamp(1700000000))       # 2023-11-15 02:13:20\nprint(now_str())                          # 当前时间\nprint(now_str("%Y/%m/%d"))                # 自定义格式` },
+  { id:9, title:"邮箱地址验证", desc:"使用正则表达式验证邮箱地址格式是否合法。", category:"正则表达式", tags:["正则","邮箱","验证"], code:`import re\n\nEMAIL_RE = re.compile(\n    r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$'\n)\n\ndef is_valid_email(email: str) -> bool:\n    """验证邮箱格式是否合法。\n    \n    >>> is_valid_email("user@example.com")\n    True\n    >>> is_valid_email("invalid-email")\n    False\n    """\n    return bool(EMAIL_RE.match(email))\n\ndef extract_emails(text: str) -> list[str]:\n    """从文本中提取所有邮箱地址。"""\n    return re.findall(\n        r'[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}', text\n    )` },
+  { id:10, title:"列表分块处理", desc:"将列表按指定大小分成多个子列表，适用于批量处理和分页。", category:"数据处理", tags:["列表","分块","批处理"], code:`from typing import TypeVar, Iterator\nT = TypeVar('T')\n\ndef chunked(lst: list[T], size: int) -> Iterator[list[T]]:\n    """将列表分成指定大小的块。\n    \n    >>> list(chunked([1,2,3,4,5], 2))\n    [[1, 2], [3, 4], [5]]\n    """\n    for i in range(0, len(lst), size):\n        yield lst[i:i + size]\n\ndef flatten(nested: list[list]) -> list:\n    """展平嵌套列表。\n    \n    >>> flatten([[1,2],[3,4],[5]])\n    [1, 2, 3, 4, 5]\n    """\n    return [item for sublist in nested for item in sublist]` },
+  { id:11, title:"字典深度合并", desc:"递归合并两个字典，嵌套字典也会被正确合并而非覆盖。", category:"数据处理", tags:["字典","合并","递归"], code:`from typing import Any\n\ndef deep_merge(base: dict, override: dict) -> dict:\n    """深度合并两个字典，override 优先。\n    \n    >>> deep_merge({"a": {"x": 1}}, {"a": {"y": 2}})\n    {'a': {'x': 1, 'y': 2}}\n    """\n    result = base.copy()\n    for key, value in override.items():\n        if (key in result and isinstance(result[key], dict)\n                and isinstance(value, dict)):\n            result[key] = deep_merge(result[key], value)\n        else:\n            result[key] = value\n    return result` },
+  { id:12, title:"文件哈希计算", desc:"计算文件的 MD5 或 SHA256 哈希值，支持大文件分块读取。", category:"文件操作", tags:["哈希","MD5","SHA256","安全"], code:`import hashlib\nfrom pathlib import Path\n\ndef file_hash(filepath: str, algo: str = "sha256",\n              chunk_size: int = 8192) -> str:\n    """计算文件哈希值，默认 SHA256。\n    \n    分块读取避免大文件占满内存。\n    """\n    h = hashlib.new(algo)\n    with open(filepath, "rb") as f:\n        while chunk := f.read(chunk_size):\n            h.update(chunk)\n    return h.hexdigest()\n\n# 使用示例\nprint(file_hash("data.csv"))\nprint(file_hash("data.csv", "md5"))` },
+  { id:13, title:"带重试的函数装饰器", desc:"为函数添加自动重试机制，适用于网络请求等不稳定操作。", category:"算法工具", tags:["装饰器","重试","容错"], code:`import time\nimport functools\n\ndef retry(max_attempts: int = 3, delay: float = 1.0,\n          backoff: float = 2.0, exceptions=(Exception,)):\n    """重试装饰器，支持指数退避。\n    \n    @retry(max_attempts=5, delay=0.5)\n    def fetch_data():\n        ...\n    """\n    def decorator(func):\n        @functools.wraps(func)\n        def wrapper(*args, **kwargs):\n            wait = delay\n            for attempt in range(1, max_attempts + 1):\n                try:\n                    return func(*args, **kwargs)\n                except exceptions as e:\n                    if attempt == max_attempts:\n                        raise\n                    print(f"第 {attempt} 次失败，{wait}s 后重试: {e}")\n                    time.sleep(wait)\n                    wait *= backoff\n        return wrapper\n    return decorator` },
+  { id:14, title:"CSV 读写工具", desc:"使用内置 csv 模块读写 CSV 文件，支持字典格式。", category:"文件操作", tags:["csv","文件IO","数据导入"], code:`import csv\nfrom pathlib import Path\n\ndef read_csv(filepath: str) -> list[dict]:\n    """读取 CSV 文件为字典列表。"""\n    with open(filepath, "r", encoding="utf-8") as f:\n        return list(csv.DictReader(f))\n\ndef write_csv(filepath: str, data: list[dict],\n              fieldnames: list[str] = None):\n    """将字典列表写入 CSV 文件。"""\n    if not data:\n        return\n    fields = fieldnames or list(data[0].keys())\n    path = Path(filepath)\n    path.parent.mkdir(parents=True, exist_ok=True)\n    with path.open("w", encoding="utf-8", newline="") as f:\n        writer = csv.DictWriter(f, fieldnames=fields)\n        writer.writeheader()\n        writer.writerows(data)\n\n# 使用示例\nrows = read_csv("users.csv")\nwrite_csv("output.csv", rows)` },
+  { id:15, title:"计时装饰器", desc:"测量函数执行时间，打印耗时信息，适合性能分析。", category:"算法工具", tags:["装饰器","计时","性能"], code:`import time\nimport functools\n\ndef timer(func):\n    """测量函数执行时间的装饰器。\n    \n    @timer\n    def slow_function():\n        time.sleep(1)\n    # 输出: slow_function 耗时 1.0023s\n    """\n    @functools.wraps(func)\n    def wrapper(*args, **kwargs):\n        start = time.perf_counter()\n        result = func(*args, **kwargs)\n        elapsed = time.perf_counter() - start\n        print(f"{func.__name__} 耗时 {elapsed:.4f}s")\n        return result\n    return wrapper` },
+  { id:16, title:"IP 地址验证", desc:"验证字符串是否为合法的 IPv4 地址。", category:"正则表达式", tags:["正则","IP","网络","验证"], code:`import re\nimport ipaddress\n\ndef is_valid_ipv4(ip: str) -> bool:\n    """验证是否为合法的 IPv4 地址。\n    \n    >>> is_valid_ipv4("192.168.1.1")\n    True\n    >>> is_valid_ipv4("999.999.999.999")\n    False\n    """\n    try:\n        ipaddress.IPv4Address(ip)\n        return True\n    except ipaddress.AddressValueError:\n        return False\n\ndef extract_ips(text: str) -> list[str]:\n    """从文本中提取所有 IPv4 地址。"""\n    pattern = r'\\b(?:\\d{1,3}\\.){3}\\d{1,3}\\b'\n    candidates = re.findall(pattern, text)\n    return [ip for ip in candidates if is_valid_ipv4(ip)]` },
+  { id:17, title:"简单日志配置", desc:"快速配置 Python logging，支持控制台和文件双输出。", category:"算法工具", tags:["logging","调试","配置"], code:`import logging\nimport sys\nfrom pathlib import Path\n\ndef setup_logger(name: str, log_file: str = None,\n                 level=logging.INFO) -> logging.Logger:\n    """创建带控制台和可选文件输出的 logger。"""\n    logger = logging.getLogger(name)\n    logger.setLevel(level)\n    \n    fmt = logging.Formatter(\n        "%(asctime)s [%(levelname)s] %(name)s: %(message)s",\n        datefmt="%H:%M:%S"\n    )\n    \n    # 控制台输出\n    ch = logging.StreamHandler(sys.stdout)\n    ch.setFormatter(fmt)\n    logger.addHandler(ch)\n    \n    # 文件输出\n    if log_file:\n        Path(log_file).parent.mkdir(parents=True, exist_ok=True)\n        fh = logging.FileHandler(log_file, encoding="utf-8")\n        fh.setFormatter(fmt)\n        logger.addHandler(fh)\n    \n    return logger\n\nlog = setup_logger("app", "logs/app.log")` },
+  { id:18, title:"列表去重保序", desc:"去除列表中的重复元素，同时保持原始顺序。", category:"数据处理", tags:["列表","去重","排序"], code:`from typing import TypeVar, Hashable\nT = TypeVar('T', bound=Hashable)\n\ndef unique(lst: list[T]) -> list[T]:\n    """去重并保持顺序。\n    \n    >>> unique([3, 1, 4, 1, 5, 9, 2, 6, 5])\n    [3, 1, 4, 5, 9, 2, 6]\n    """\n    seen = set()\n    result = []\n    for item in lst:\n        if item not in seen:\n            seen.add(item)\n            result.append(item)\n    return result\n\ndef unique_by(lst: list, key) -> list:\n    """按指定 key 函数去重。\n    \n    >>> unique_by([{"id":1},{"id":2},{"id":1}], key=lambda x: x["id"])\n    [{'id': 1}, {'id': 2}]\n    """\n    seen = set()\n    result = []\n    for item in lst:\n        k = key(item)\n        if k not in seen:\n            seen.add(k)\n            result.append(item)\n    return result` }
+];
+
+const DEFAULT_NEXT_ID = 19;
+
+const DEFAULT_GROUPS = [
+  { name: "基础工具", categories: ["字符串处理", "文件操作", "网络请求"] },
+  { name: "数据与计算", categories: ["数据处理", "日期时间"] },
+  { name: "高级工具", categories: ["正则表达式", "算法工具"] }
+];
+
+const DEFAULT_CATEGORY_IDS = ["字符串处理","文件操作","网络请求","数据处理","日期时间","正则表达式","算法工具"];
+
+// ==================== MUTABLE STATE ====================
+let SNIPPETS, nextId, categoryGroups, allCategoryIds;
+let currentCategory = "all";
+let searchQuery = "";
+let collapsedGroups = new Set();
+let sidebarCollapsed = false;
+
+// ==================== PERSISTENCE ====================
+const STORAGE_KEY = 'pykit_data';
+
+function saveData() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      snippets: SNIPPETS,
+      nextId,
+      categoryGroups,
+      allCategoryIds: [...allCategoryIds],
+      collapsedGroups: [...collapsedGroups],
+      sidebarCollapsed
+    }));
+  } catch (e) { console.warn('保存失败:', e); }
+}
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return false;
+    const d = JSON.parse(raw);
+    SNIPPETS = d.snippets || JSON.parse(JSON.stringify(DEFAULT_SNIPPETS));
+    nextId = d.nextId || DEFAULT_NEXT_ID;
+    categoryGroups = d.categoryGroups || JSON.parse(JSON.stringify(DEFAULT_GROUPS));
+    allCategoryIds = new Set(d.allCategoryIds || DEFAULT_CATEGORY_IDS);
+    collapsedGroups = new Set(d.collapsedGroups || []);
+    sidebarCollapsed = !!d.sidebarCollapsed;
+    return true;
+  } catch (e) { console.warn('读取失败:', e); return false; }
+}
+
+function initDefaults() {
+  SNIPPETS = JSON.parse(JSON.stringify(DEFAULT_SNIPPETS));
+  nextId = DEFAULT_NEXT_ID;
+  categoryGroups = JSON.parse(JSON.stringify(DEFAULT_GROUPS));
+  allCategoryIds = new Set(DEFAULT_CATEGORY_IDS);
+}
+
+// ==================== HELPERS ====================
+function getAllCategories() {
+  const cats = [];
+  categoryGroups.forEach(g => g.categories.forEach(c => cats.push(c)));
+  return cats;
+}
+
+function getCategoryCounts() {
+  const counts = { all: SNIPPETS.length };
+  SNIPPETS.forEach(s => { counts[s.category] = (counts[s.category] || 0) + 1; });
+  return counts;
+}
+
+// ==================== RENDER SIDEBAR ====================
+function renderSidebar() {
+  const counts = getCategoryCounts();
+  const container = document.getElementById('categoryList');
+  const chevronSvg = '<svg class="sidebar-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
+  let html = '';
+
+  // Groups
+  categoryGroups.forEach((group, gi) => {
+    const isCollapsed = collapsedGroups.has(group.name);
+    html += `<div class="sidebar-group ${isCollapsed ? 'collapsed' : ''}">`;
+    html += `<div class="sidebar-group-header" onclick="toggleGroup('${group.name}')">
+      ${chevronSvg}
+      <span class="sidebar-group-label">${group.name}</span>
+      <button class="sidebar-group-add" onclick="event.stopPropagation(); openCategoryModal('${gi}')" title="添加分类">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+    </div>`;
+    html += `<div class="sidebar-group-items"><div>`;
+    group.categories.forEach(catId => {
+      html += `<div class="sidebar-item ${currentCategory === catId ? 'active' : ''}" onclick="selectCategory('${catId}')" title="${catId}">
+        ${getCatIcon(catId)}
+        <span>${catId}</span>
+        <span class="count">${counts[catId] || 0}</span>
+      </div>`;
+    });
+    html += `</div></div></div>`;
+  });
+
+  // Add group button
+  html += `<button class="sidebar-add-group-btn" onclick="openGroupModal()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    新建分组
+  </button>`;
+
+  // Collapsed-mode category icons (hidden unless sidebar is collapsed via CSS)
+  html += `<div class="sidebar-collapsed-icons">`;
+  categoryGroups.forEach(group => {
+    group.categories.forEach(catId => {
+      html += `<div class="sidebar-cat-icon ${currentCategory === catId ? 'active' : ''}" onclick="selectCategory('${catId}')" data-label="${catId}">${getCatIcon(catId)}</div>`;
+    });
+  });
+  html += `</div>`;
+
+  container.innerHTML = html;
+}
+
+// ==================== RENDER CARDS ====================
+function getFilteredSnippets() {
+  let result = SNIPPETS;
+  if (currentCategory !== "all") {
+    result = result.filter(s => s.category === currentCategory);
+  }
+  if (searchQuery.trim()) {
+    const q = searchQuery.toLowerCase();
+    result = result.filter(s =>
+      s.title.toLowerCase().includes(q) ||
+      s.desc.toLowerCase().includes(q) ||
+      s.tags.some(t => t.toLowerCase().includes(q)) ||
+      s.code.toLowerCase().includes(q)
+    );
+  }
+  return result;
+}
+
+function renderCards() {
+  const snippets = getFilteredSnippets();
+  const grid = document.getElementById('cardGrid');
+  const empty = document.getElementById('emptyState');
+  const badge = document.getElementById('countBadge');
+  badge.textContent = `${snippets.length} 片段`;
+  if (snippets.length === 0) { grid.innerHTML = ''; empty.classList.add('show'); return; }
+  empty.classList.remove('show');
+  grid.innerHTML = snippets.map(s => {
+    const needsCollapse = s.code.split('\n').length > 8;
+    return `<div class="card" data-component="code-card">
+      <div class="card-header">
+        <div class="card-title">${s.title}</div>
+        <div class="card-actions">
+          <button class="card-copy" onclick="copyCode(${s.id}, this)" aria-label="复制代码" title="复制代码">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
+          <button class="card-action" onclick="editSnippet(${s.id})" aria-label="编辑" title="编辑">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </button>
+          <button class="card-action delete" onclick="confirmDelete(${s.id})" aria-label="删除" title="删除">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="card-desc">${s.desc}</div>
+      <div class="card-code ${needsCollapse ? 'collapsed' : ''}" id="code-${s.id}">
+        <pre><code class="language-python">${escapeHtml(s.code)}</code></pre>
+      </div>
+      ${needsCollapse ? `<button class="card-expand" onclick="toggleExpand(${s.id}, this)">展开全部</button>` : ''}
+      <div class="card-tags">${s.tags.map(t => `<span class="card-tag">${t}</span>`).join('')}</div>
+    </div>`;
+  }).join('');
+  grid.querySelectorAll('pre code').forEach(el => hljs.highlightElement(el));
+}
+
+function escapeHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ==================== INTERACTIONS ====================
+function selectCategory(id) {
+  currentCategory = id;
+  // Auto-expand sidebar if collapsed to reveal category names
+  if (sidebarCollapsed) {
+    sidebarCollapsed = false;
+    document.documentElement.classList.remove('sidebar-collapsed');
+    saveData();
+  }
+  renderSidebar(); renderCards();
+  if (window.innerWidth <= 834) toggleSidebar();
+}
+
+function handleSearch(value) { searchQuery = value; renderCards(); }
+
+function copyCode(id, btn) {
+  const snippet = SNIPPETS.find(s => s.id === id);
+  if (!snippet) return;
+  navigator.clipboard.writeText(snippet.code).then(() => {
+    btn.classList.add('copied');
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+    showToast();
+    setTimeout(() => {
+      btn.classList.remove('copied');
+      btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+    }, 2000);
+  });
+}
+
+function toggleExpand(id, btn) {
+  const codeEl = document.getElementById(`code-${id}`);
+  const isCollapsed = codeEl.classList.contains('collapsed');
+  codeEl.classList.toggle('collapsed');
+  btn.textContent = isCollapsed ? '收起' : '展开全部';
+}
+
+function showToast() {
+  const toast = document.getElementById('toast');
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 1800);
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebarOverlay').classList.toggle('open');
+}
+
+function toggleGroup(name) {
+  if (collapsedGroups.has(name)) collapsedGroups.delete(name);
+  else collapsedGroups.add(name);
+  renderSidebar();
+  saveData();
+}
+
+function toggleSidebarCollapse() {
+  sidebarCollapsed = !sidebarCollapsed;
+  document.documentElement.classList.toggle('sidebar-collapsed', sidebarCollapsed);
+  saveData();
+}
+
+// ==================== MODALS ====================
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function openGroupModal() {
+  document.getElementById('groupNameInput').value = '';
+  document.getElementById('groupModal').classList.add('open');
+  setTimeout(() => document.getElementById('groupNameInput').focus(), 100);
+}
+
+function addGroup() {
+  const name = document.getElementById('groupNameInput').value.trim();
+  if (!name) return;
+  categoryGroups.push({ name, categories: [] });
+  closeModal('groupModal');
+  renderSidebar();
+  saveData();
+  showToastMsg('分组已创建');
+}
+
+let pendingGroupIndex = null;
+function openCategoryModal(groupIndex) {
+  pendingGroupIndex = groupIndex !== undefined ? parseInt(groupIndex) : null;
+  const select = document.getElementById('catGroupSelect');
+  select.innerHTML = categoryGroups.map((g, i) => `<option value="${i}" ${i === pendingGroupIndex ? 'selected' : ''}>${g.name}</option>`).join('');
+  document.getElementById('catNameInput').value = '';
+  document.getElementById('categoryModal').classList.add('open');
+  setTimeout(() => document.getElementById('catNameInput').focus(), 100);
+}
+
+function addCategory() {
+  const name = document.getElementById('catNameInput').value.trim();
+  const gi = parseInt(document.getElementById('catGroupSelect').value);
+  if (!name) return;
+  if (allCategoryIds.has(name)) { showToastMsg('该分类已存在'); return; }
+  categoryGroups[gi].categories.push(name);
+  allCategoryIds.add(name);
+  closeModal('categoryModal');
+  renderSidebar();
+  saveData();
+  showToastMsg('分类已创建');
+}
+
+let editingSnippetId = null;
+
+function openSnippetModal(snippetId) {
+  editingSnippetId = snippetId || null;
+  const select = document.getElementById('snipCatSelect');
+  const cats = getAllCategories();
+  select.innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join('');
+
+  if (editingSnippetId) {
+    // Edit mode — pre-fill form with existing data
+    const s = SNIPPETS.find(x => x.id === editingSnippetId);
+    if (!s) return;
+    document.getElementById('snippetModalTitle').textContent = '编辑代码片段';
+    document.getElementById('snippetModalSubmit').textContent = '保存';
+    document.getElementById('snipTitleInput').value = s.title;
+    document.getElementById('snipDescInput').value = s.desc;
+    select.value = s.category;
+    document.getElementById('snipTagsInput').value = s.tags.join(', ');
+    document.getElementById('snipCodeInput').value = s.code;
+  } else {
+    // Add mode — clear form
+    document.getElementById('snippetModalTitle').textContent = '添加代码片段';
+    document.getElementById('snippetModalSubmit').textContent = '添加';
+    if (currentCategory !== 'all') select.value = currentCategory;
+    document.getElementById('snipTitleInput').value = '';
+    document.getElementById('snipDescInput').value = '';
+    document.getElementById('snipTagsInput').value = '';
+    document.getElementById('snipCodeInput').value = '';
+  }
+
+  document.getElementById('snippetModal').classList.add('open');
+  setTimeout(() => document.getElementById('snipTitleInput').focus(), 100);
+}
+
+function saveSnippet() {
+  const title = document.getElementById('snipTitleInput').value.trim();
+  const desc = document.getElementById('snipDescInput').value.trim();
+  const category = document.getElementById('snipCatSelect').value;
+  const tagsStr = document.getElementById('snipTagsInput').value.trim();
+  const code = document.getElementById('snipCodeInput').value;
+  if (!title || !code) { showToastMsg('标题和代码不能为空'); return; }
+  const tags = tagsStr ? tagsStr.split(/[,，]/).map(t => t.trim()).filter(Boolean) : [];
+
+  if (editingSnippetId) {
+    // Update existing snippet
+    const s = SNIPPETS.find(x => x.id === editingSnippetId);
+    if (s) { s.title = title; s.desc = desc || ''; s.category = category; s.tags = tags; s.code = code; }
+    closeModal('snippetModal');
+    renderSidebar(); renderCards();
+    saveData();
+    showToastMsg('片段已更新');
+  } else {
+    // Add new snippet
+    SNIPPETS.push({ id: nextId++, title, desc: desc || '', category, tags, code });
+    closeModal('snippetModal');
+    renderSidebar(); renderCards();
+    saveData();
+    showToastMsg('片段已添加');
+  }
+  editingSnippetId = null;
+}
+
+function editSnippet(id) {
+  openSnippetModal(id);
+}
+
+let pendingDeleteId = null;
+
+function confirmDelete(id) {
+  const s = SNIPPETS.find(x => x.id === id);
+  if (!s) return;
+  pendingDeleteId = id;
+  document.getElementById('deleteSnippetName').textContent = s.title;
+  document.getElementById('deleteModal').classList.add('open');
+}
+
+function deleteSnippet() {
+  if (pendingDeleteId == null) return;
+  SNIPPETS = SNIPPETS.filter(s => s.id !== pendingDeleteId);
+  pendingDeleteId = null;
+  closeModal('deleteModal');
+  renderSidebar(); renderCards();
+  saveData();
+  showToastMsg('片段已删除');
+}
+
+function showToastMsg(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => { toast.classList.remove('show'); toast.textContent = '已复制到剪贴板'; }, 1800);
+}
+
+// ==================== THEME ====================
+function toggleTheme() {
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme') === 'dark';
+  const newTheme = isDark ? 'light' : 'dark';
+  html.setAttribute('data-theme', newTheme);
+  localStorage.setItem('pykit_theme', newTheme);
+  document.getElementById('hljs-light').disabled = !isDark;
+  document.getElementById('hljs-dark').disabled = isDark;
+  const btn = document.getElementById('themeBtn');
+  btn.innerHTML = isDark
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
+  document.querySelectorAll('pre code').forEach(el => hljs.highlightElement(el));
+}
+
+// ==================== KEYBOARD ====================
+document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+    e.preventDefault(); document.getElementById('searchInput').focus();
+  }
+  if (e.key === 'Escape') {
+    // Close modals first
+    ['groupModal','categoryModal','snippetModal','deleteModal'].forEach(id => {
+      if (document.getElementById(id).classList.contains('open')) closeModal(id);
+    });
+    const input = document.getElementById('searchInput');
+    if (document.activeElement === input) {
+      input.value = ''; searchQuery = ''; input.blur(); renderCards();
+    }
+  }
+});
+
+// ==================== INIT ====================
+if (!loadData()) initDefaults();
+
+// Restore theme
+const savedTheme = localStorage.getItem('pykit_theme');
+if (savedTheme === 'dark') {
+  document.documentElement.setAttribute('data-theme', 'dark');
+  document.getElementById('hljs-light').disabled = true;
+  document.getElementById('hljs-dark').disabled = false;
+  document.getElementById('themeBtn').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
+}
+
+// Apply sidebar collapsed state
+if (sidebarCollapsed) document.documentElement.classList.add('sidebar-collapsed');
+
+renderSidebar();
+renderCards();
+</script>
+</body>
+</html>
